@@ -1,18 +1,21 @@
 plugins {
   alias(libs.plugins.android.application)
-  alias(libs.plugins.kotlin.android)
   alias(libs.plugins.kotlin.compose)
   kotlin("plugin.serialization")
 }
 
 android {
   namespace = "us.romkal.barcode"
-  compileSdk = 35
+  compileSdk {
+    version = release(37) {
+      minorApiLevel = 2
+    }
+  }
 
   defaultConfig {
     applicationId = "us.romkal.barcode"
     minSdk = 24
-    targetSdk = 35
+    targetSdk = 37
     versionCode = 19
     versionName = "0.19"
 
@@ -22,6 +25,7 @@ android {
   buildTypes {
     release {
       isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
   }
@@ -29,12 +33,10 @@ android {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11
   }
-  kotlinOptions {
-    jvmTarget = "11"
-  }
   buildFeatures {
     compose = true
   }
+  buildToolsVersion = "37.0.0"
 }
 
 dependencies {
@@ -46,6 +48,7 @@ dependencies {
   implementation(libs.androidx.ui.graphics)
   implementation(libs.androidx.ui.tooling.preview)
   implementation(libs.androidx.material3)
+  implementation(libs.androidx.material.icons.core)
   implementation(libs.androidx.camera.lifecycle)
   implementation(libs.androidx.camera.view)
   implementation(libs.androidx.camera.camera2)
