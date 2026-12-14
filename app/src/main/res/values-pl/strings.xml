@@ -14,24 +14,27 @@
   <string name="shaker">Shaker</string>
   <string name="water">Woda</string>
   <string name="water_amount">%.1f wody</string>
+  <string name="water_amount_ml">%.0f ml wody</string>
   <string name="privacy_policy">Polityka Prywatności</string>
   <string name="more">Więcej</string>
   <string name="drink_id">ID drinka</string>
   <string name="oz">%.1f oz.</string>
+  <string name="ml">%.0f ml</string>
   <string name="code">Kod: %1$d</string>
   <string name="strength_of">Ilość %1$s: %2$.1f oz.</string>
+  <string name="strength_of_ml">Ilość %1$s: %2$.0f ml</string>
   <string name="glass">Szklanka: %1$s</string>
   <string name="manual_entry">Wprowadzanie ręczne</string>
   <string name="grant_permission">Udziel uprawnień</string>
   <string name="unknown_drink">Nieznany drink</string>
   <string name="share">Wyślij nieznany drink</string>
   <string name="about_alcohol_amount">O ilości alkoholu</string>
-  <string name="alcohol_details_tooltip" formatted="false">"
+  <string name="alcohol_details_tooltip">"
     Aplikacja pokazuje standardową ilość alkoholu na podstawie mojej maszyny Bartesian.
     Istnieje spora różnica pomiędzy wartościami podawanymi przez Bartesian a pomiarami wykonanymi przeze mnie więc nie ufaj im do końca.
-    Wygląda na to, że maszyna dodaje co najmniej 0.2oz wody do każdego drinka.
-    Wybranie \"strong\" spowoduje zwiększenie ilości alkoholu o 70%.
-    Wybranie \"light\" zredukuje ilość alkoholu o 30%.
+    Wygląda na to, że maszyna dodaje co najmniej %1$s wody do każdego drinka.
+    Wybranie \"strong\" spowoduje zwiększenie ilości alkoholu o 70%%.
+    Wybranie \"light\" zredukuje ilość alkoholu o 30%%.
     Wybranie \"mocktail\" spowoduje dolanie takiej ilości wody jak alkoholu w trybie \"light\"."</string>
   <string name="fold">Zwiń</string>
   <string name="unfold">Rozwiń</string>
@@ -53,4 +56,7 @@
     &lt;p>Na zdrowie,
     &lt;br>Roman"</string>
   <string name="rate_me">Oceń aplikację</string>
+  <string name="settings">Ustawienia</string>
+  <string name="use_metric_units">Użyj jednostek metrycznych</string>
+  <string name="use_metric_units_summary">Wyświetlaj objętości w mililitrach zamiast uncji</string>
 </resources>

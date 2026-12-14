@@ -23,13 +23,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import kotlin.io.path.pathString
 import us.romkal.barcode.ui.theme.BartesianBarcodeScannerTheme
@@ -48,6 +51,8 @@ class MainActivity : ComponentActivity() {
         drinksViewModel.loadDrinksFromNetwork()
       }
       val navController = rememberNavController()
+      val navBackStackEntry by navController.currentBackStackEntryAsState()
+      val isSettings = navBackStackEntry?.destination?.hasRoute<Settings>() == true
       val (customActions, setCustomActions) = remember {
         mutableStateOf<@Composable RowScope.() -> Unit>({})
       }
@@ -59,7 +64,11 @@ class MainActivity : ComponentActivity() {
             .consumeWindowInsets(WindowInsets.navigationBars),
           topBar = {
             TopAppBar(
-              title = { Text(stringResource(R.string.app_name)) },
+              title = {
+                Text(
+                  stringResource(if (isSettings) R.string.settings else R.string.app_name)
+                )
+              },
               navigationIcon = {
                 IconButton(onClick = { if (!navController.popBackStack()) finish() }) {
                   Icon(
@@ -72,7 +81,13 @@ class MainActivity : ComponentActivity() {
               },
               actions = {
                 customActions()
-                DropdownMenu()
+                DropdownMenu(
+                  onSettings = {
+                    if (!isSettings) {
+                      navController.navigate(Settings)
+                    }
+                  }
+                )
               },
             )
           },
@@ -101,6 +116,9 @@ class MainActivity : ComponentActivity() {
                 setCustomActions = setCustomActions,
                 snackbarHostState = snackbarHostState
               )
+            }
+            composable<Settings> {
+              SettingsScreen(setCustomActions = setCustomActions)
             }
           }
         }

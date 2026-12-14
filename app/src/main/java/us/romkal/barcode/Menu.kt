@@ -26,7 +26,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.fromHtml
 
 @Composable
-fun DropdownMenu() {
+fun DropdownMenu(onSettings: () -> Unit) {
   var menuExpanded by remember { mutableStateOf(false) }
   var aboutDialogShown by remember { mutableStateOf(false) }
   if (aboutDialogShown) {
@@ -42,6 +42,13 @@ fun DropdownMenu() {
     onDismissRequest = { menuExpanded = false },
   ) {
     val context = LocalContext.current
+    DropdownMenuItem(
+      text = { Text(stringResource(R.string.settings)) },
+      onClick = {
+        menuExpanded = false
+        onSettings()
+      }
+    )
     DropdownMenuItem(
       text = { Text(stringResource(R.string.privacy_policy)) },
       onClick = {

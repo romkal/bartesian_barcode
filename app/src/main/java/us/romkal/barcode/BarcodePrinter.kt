@@ -20,6 +20,7 @@ class BarcodePrinter(private val context: Context) {
     alcohols: Map<String, Float>,
     water: Float,
     glass: String,
+    useMetricUnits: Boolean,
   ) {
     return withContext(Dispatchers.IO) {
       val document = PrintedPdfDocument(
@@ -50,21 +51,24 @@ class BarcodePrinter(private val context: Context) {
         paint,
         context.getString(R.string.code, barcode),
         context.getString(R.string.glass, glass),
-        *strengthDescription(R.string.standard_strength, alcohols, water),
+        *strengthDescription(R.string.standard_strength, alcohols, water, useMetricUnits),
         *strengthDescription(
           R.string.strong_strength,
           alcohols.mapValues { it.value * 1.7f },
-          water
+          water,
+          useMetricUnits,
         ),
         *strengthDescription(
           R.string.light_strength,
           alcohols.mapValues { it.value * 0.7f },
-          water
+          water,
+          useMetricUnits,
         ),
         *strengthDescription(
           R.string.mocktail_strength,
           emptyMap(),
-          water + 0.7f * alcohols.values.sum()
+          water + 0.7f * alcohols.values.sum(),
+          useMetricUnits,
         ),
         *context.getString(R.string.printer).trimIndent().lines().toTypedArray()
       )
@@ -79,17 +83,14 @@ class BarcodePrinter(private val context: Context) {
     @StringRes strengthLabelResId: Int,
     alcohols: Map<String, Float>,
     water: Float,
+    useMetricUnits: Boolean,
   ): Array<String> =
     arrayOf(
       context.getString(strengthLabelResId),
       *alcohols.map { (alcohol, amount) ->
-        context.getString(
-          R.string.strength_of,
-          alcohol,
-          amount
-        )
+        context.formatAlcoholAmount(alcohol, amount, useMetricUnits)
       }.toTypedArray(),
-      context.getString(R.string.water_amount, water),
+      context.formatWaterAmount(water, useMetricUnits),
       ""
     )
 

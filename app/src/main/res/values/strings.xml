@@ -13,25 +13,28 @@
   <string name="shaker">Shaker</string>
   <string name="water">Water</string>
   <string name="water_amount">%.1f oz of water</string>
+  <string name="water_amount_ml">%.0f ml of water</string>
   <string name="privacy_url" translatable="false">https://www.venakalukiewicz.com/bartesian-privacy-policy</string>
   <string name="privacy_policy">Privacy policy</string>
   <string name="more">More</string>
   <string name="drink_id">Drink ID</string>
   <string name="oz">%.1f oz.</string>
+  <string name="ml">%.0f ml</string>
   <string name="code">Code: %1$d</string>
   <string name="strength_of">Amount of %1$s: %2$.1f oz.</string>
+  <string name="strength_of_ml">Amount of %1$s: %2$.0f ml</string>
   <string name="glass">Glass: %1$s</string>
   <string name="manual_entry">Manual entry</string>
   <string name="grant_permission">Grant permission</string>
   <string name="unknown_drink">Unknown drink</string>
   <string name="share">Send the unknown drink</string>
   <string name="about_alcohol_amount">About alcohol amount</string>
-  <string name="alcohol_details_tooltip" formatted="false">"
+  <string name="alcohol_details_tooltip">"
     Alcohol strength provided by the app is for regular strength based on my Bartesian Cocktail Maker machine.
     There is a big discrepancy between amounts advertised by Bartesian and measured by me, so take those with a grain of salt.
-    It seems that at least 0.2oz of water is always added to each drink.
-    Selecting \"strong\" on the machine will increase the amount of alcohol by 70%.
-    Selecting \"light\" will reduce the amount by 30%.
+    It seems that at least %1$s of water is always added to each drink.
+    Selecting \"strong\" on the machine will increase the amount of alcohol by 70%%.
+    Selecting \"light\" will reduce the amount by 30%%.
     Selecting \"mocktail\" will add as much water as the light amount of alcohol."</string>
   <string name="fold">Fold</string>
   <string name="unfold">Unfold</string>
@@ -53,4 +56,7 @@
     &lt;p>Cheers,
     &lt;br>Roman"</string>
   <string name="rate_me">Rate the app</string>
+  <string name="settings">Settings</string>
+  <string name="use_metric_units">Use metric units</string>
+  <string name="use_metric_units_summary">Display volumes in milliliters instead of ounces</string>
 </resources>

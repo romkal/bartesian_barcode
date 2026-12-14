@@ -49,8 +49,10 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,6 +61,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,6 +106,8 @@ fun DetailsScreen(
   val drinksViewModel =
     viewModel<DrinksViewModel>(viewModelStoreOwner = context as ViewModelStoreOwner)
   val drinkMap by drinksViewModel.drinkMap.collectAsState()
+  val useMetricUnits by viewModel.useMetricUnits.collectAsState(false)
+  val currentUseMetricUnits by rememberUpdatedState(useMetricUnits)
   val launcher =
     rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
       if (uri != null) {
@@ -117,6 +122,7 @@ fun DetailsScreen(
                 .mapKeys { context.getString(alcoholName(it.key)) },
               viewModel.waterAmount.value,
               context.getString(resForGlass(viewModel.glass)),
+              useMetricUnits = currentUseMetricUnits,
             )
           }
           val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/pdf")
@@ -161,7 +167,7 @@ fun DetailsScreen(
         ) viewModel.shareImageIntent() else null
       }
     )
-    ContentCard(viewModel)
+    ContentCard(viewModel, useMetricUnits)
     GlassRow(glass = viewModel.glass, setGlass = { viewModel.glass = it })
     DrinkIdRow({ viewModel.drinkId = it }, viewModel.drinkId)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -234,7 +240,7 @@ private fun TitleRow(
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun ContentCard(viewModel: DetailsViewModel) {
+private fun ContentCard(viewModel: DetailsViewModel, useMetricUnits: Boolean) {
   OutlinedCard {
     val (expanded, setExpanded) = remember { mutableStateOf(false) }
     Column(
@@ -242,7 +248,7 @@ private fun ContentCard(viewModel: DetailsViewModel) {
         .padding(8.dp)
         .fillMaxWidth()
     ) {
-      CardTitle(expanded, setExpanded)
+      CardTitle(expanded, setExpanded, useMetricUnits)
       for (alcohol in Alcohol.entries) {
         val amount = viewModel.alcoholAmount(alcohol).value
         AnimatedVisibility(expanded || amount != 0f) {
@@ -250,23 +256,32 @@ private fun ContentCard(viewModel: DetailsViewModel) {
             alcohol,
             amount = amount,
             setAmount = { viewModel.setAlcoholAmount(alcohol, it) },
-            enabled = amount > 0f || viewModel.alcoholCount < 3
+            enabled = amount > 0f || viewModel.alcoholCount < 3,
+            useMetricUnits = useMetricUnits,
           )
         }
       }
-      WaterRow(water = viewModel.waterAmount.value, setWater = { viewModel.setWater(it) })
+      WaterRow(
+        water = viewModel.waterAmount.value,
+        setWater = { viewModel.setWater(it) },
+        useMetricUnits = useMetricUnits,
+      )
     }
   }
 }
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun CardTitle(expanded: Boolean, setExpanded: (Boolean) -> Unit) {
+private fun CardTitle(expanded: Boolean, setExpanded: (Boolean) -> Unit, useMetricUnits: Boolean) {
   Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     val tooltipState = rememberTooltipState(isPersistent = true)
     val coroutineScope = rememberCoroutineScope()
+    val minWaterLabel =
+      if (useMetricUnits) stringResource(R.string.ml, ozToMl(0.2f)) else "0.2oz"
     TooltipBox(
-      positionProvider = TooltipDefaults.rememberRichTooltipPositionProvider(),
+      positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+        TooltipAnchorPosition.Below
+      ),
       state = tooltipState,
       tooltip = {
         RichTooltip(
@@ -278,7 +293,7 @@ private fun CardTitle(expanded: Boolean, setExpanded: (Boolean) -> Unit) {
           }
         ) {
           Text(
-            stringResource(R.string.alcohol_details_tooltip).trimIndent()
+            stringResource(R.string.alcohol_details_tooltip, minWaterLabel).trimIndent()
           )
         }
       },
@@ -325,7 +340,13 @@ private fun DrinkIdRow(setDrinkId: (Int) -> Unit, drinkId: Int) {
 }
 
 @Composable
-fun AlcoholRow(alcohol: Alcohol, amount: Float, setAmount: (Float) -> Unit, enabled: Boolean) {
+fun AlcoholRow(
+  alcohol: Alcohol,
+  amount: Float,
+  setAmount: (Float) -> Unit,
+  enabled: Boolean,
+  useMetricUnits: Boolean,
+) {
   AmountRow(
     amount = amount,
     setAmount = setAmount,
@@ -333,6 +354,7 @@ fun AlcoholRow(alcohol: Alcohol, amount: Float, setAmount: (Float) -> Unit, enab
     title = stringResource(alcoholName(alcohol)),
     symbol = alcoholSymbol(alcohol),
     maxValue = DetailsViewModel.ALCOHOL_AMOUNTS.last(),
+    useMetricUnits = useMetricUnits,
   )
 }
 
@@ -345,7 +367,9 @@ private fun AmountRow(
   symbol: Int,
   minValue: Float = 0f,
   maxValue: Float,
+  useMetricUnits: Boolean,
 ) {
+  val context = LocalContext.current
   Column {
     Text(title)
     Row(
@@ -354,14 +378,17 @@ private fun AmountRow(
     ) {
       Icon(contentDescription = null, painter = painterResource(symbol))
       Slider(
-        modifier = Modifier.weight(1f),
-        value = amount,
+        state = rememberSliderState(
+          value = amount,
+          steps = 0,
+          trackRange = minValue..maxValue
+        ),
         onValueChange = { setAmount(it) },
-        valueRange = minValue..maxValue,
+        modifier = Modifier.weight(1f),
         enabled = enabled,
       )
       Text(
-        stringResource(R.string.oz, amount),
+        context.formatVolume(amount, useMetricUnits),
         modifier = Modifier.width(64.dp)
       )
     }
@@ -385,7 +412,7 @@ private fun GlassRow(glass: Glass, setGlass: (Glass) -> Unit) {
 }
 
 @Composable
-fun WaterRow(water: Float, setWater: (Float) -> Unit) {
+fun WaterRow(water: Float, setWater: (Float) -> Unit, useMetricUnits: Boolean) {
   AmountRow(
     amount = water,
     setAmount = setWater,
@@ -394,6 +421,7 @@ fun WaterRow(water: Float, setWater: (Float) -> Unit) {
     symbol = R.drawable.water_drop_24px,
     minValue = DetailsViewModel.WATER_AMOUNTS.first(),
     maxValue = DetailsViewModel.WATER_AMOUNTS.last(),
+    useMetricUnits = useMetricUnits,
   )
 }
 

@@ -6,3 +6,5 @@ import kotlinx.serialization.Serializable
 object Camera
 @Serializable
 data class Details(val barcode: Int, val file: String?)
+@Serializable
+object Settings

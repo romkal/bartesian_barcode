@@ -1,9 +1,5 @@
 package us.romkal.barcode
 
-import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.preferencesDataStore
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
@@ -22,13 +18,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import java.io.File
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 
-// At the top level of your kotlin file:
-val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 private val USE_KEY = intPreferencesKey("uses_count")
 class DetailsViewModel(
   app: Application,
@@ -52,6 +47,8 @@ class DetailsViewModel(
     get() = details.file
 
   val shouldAskForReview = app.dataStore.data.mapNotNull { it[USE_KEY] }.take(1).map { it % 5 == 3 }
+
+  val useMetricUnits: Flow<Boolean> = app.dataStore.data.map { it[USE_METRIC_UNITS_KEY] ?: false }
 
   private fun listOfAlcohols(barcode: Int): List<Alcohol> = listOfNotNull(
     barcode.ifHasBit(11, Alcohol.TEQUILA),
