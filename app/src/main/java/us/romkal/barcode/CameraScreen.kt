@@ -91,7 +91,7 @@ fun CameraScreen(
     }
   }
   Box(modifier = modifier) {
-    val isPortrait = LocalConfiguration.current.layoutDirection == Configuration.ORIENTATION_PORTRAIT
+    val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
     val context = LocalContext.current
     var callbackCalled by remember { mutableStateOf(false) }
     Camera(remember(isPortrait) {
